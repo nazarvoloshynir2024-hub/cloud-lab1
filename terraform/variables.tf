@@ -8,3 +8,7 @@ variable "db_password" {
   type        = string
   sensitive   = true
 }
+variable "alert_email" {
+  default     = "nazar.voloshyn.ir.2024@lpnu.ua"
+  description = "Email for CloudWatch alarm notifications"
+}

@@ -276,3 +276,83 @@ resource "aws_ecs_service" "main" {
   depends_on = [aws_lb_listener.http]
 }
 
+
+# --- Lab 2: Auto Scaling (Task 1) ---
+resource "aws_appautoscaling_target" "ecs_target" {
+  max_capacity       = 4
+  min_capacity       = 1
+  resource_id        = "service/${aws_ecs_cluster.main.name}/${aws_ecs_service.main.name}"
+  scalable_dimension = "ecs:service:DesiredCount"
+  service_namespace  = "ecs"
+}
+
+resource "aws_appautoscaling_policy" "ecs_cpu_policy" {
+  name               = "cloud-lab2-cpu-autoscaling"
+  policy_type        = "TargetTrackingScaling"
+  resource_id        = aws_appautoscaling_target.ecs_target.resource_id
+  scalable_dimension = aws_appautoscaling_target.ecs_target.scalable_dimension
+  service_namespace  = aws_appautoscaling_target.ecs_target.service_namespace
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+    target_value       = 60.0
+    scale_in_cooldown  = 180
+    scale_out_cooldown = 60
+  }
+}
+
+# --- Lab 2: CloudWatch Dashboard (Task 3) ---
+resource "aws_cloudwatch_dashboard" "main" {
+  dashboard_name = "cloud-lab2-dashboard"
+  dashboard_body = jsonencode({
+    widgets = [
+      {
+        type   = "metric", x = 0, y = 0, width = 12, height = 6
+        properties = {
+          title   = "ECS CPU Utilization (%)"
+          region  = var.aws_region
+          stat    = "Average", period = 60
+          metrics = [["AWS/ECS", "CPUUtilization", "ClusterName", aws_ecs_cluster.main.name, "ServiceName", aws_ecs_service.main.name]]
+        }
+      },
+      {
+        type   = "metric", x = 12, y = 0, width = 12, height = 6
+        properties = {
+          title   = "ALB Request Count"
+          region  = var.aws_region
+          stat    = "Sum", period = 60
+          metrics = [["AWS/ApplicationELB", "RequestCount", "LoadBalancer", aws_lb.main.arn_suffix]]
+        }
+      }
+    ]
+  })
+}
+
+# --- Lab 2: CloudWatch Alarm & SNS (Task 4) ---
+resource "aws_sns_topic" "alerts" {
+  name = "cloud-lab2-alerts-topic"
+}
+
+resource "aws_sns_topic_subscription" "email_alert" {
+  topic_arn = aws_sns_topic.alerts.arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
+
+resource "aws_cloudwatch_metric_alarm" "high_cpu" {
+  alarm_name          = "cloud-lab2-high-cpu-alarm"
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "CPUUtilization"
+  namespace           = "AWS/ECS"
+  period              = 60
+  statistic           = "Average"
+  threshold           = 70
+  dimensions = {
+    ClusterName = aws_ecs_cluster.main.name
+    ServiceName = aws_ecs_service.main.name
+  }
+  alarm_actions = [aws_sns_topic.alerts.arn]
+}
