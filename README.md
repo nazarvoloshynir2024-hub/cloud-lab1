@@ -1,4 +1,3 @@
-cat << 'EOF' > README.md
 
 
 Навчальний проєкт із розгортання контейнеризованого REST API (FastAPI + PostgreSQL) у хмарному середовищі AWS за допомогою Terraform (IaC) та автоматичного деплою через GitHub Actions (CI/CD).
