@@ -1,7 +1,7 @@
 import http from 'k6/http';
 import { sleep, check } from 'k6';
 
-const BASE_URL = 'http://cloud-lab1-alb-2034392510.eu-north-1.elb.amazonaws.com';
+const BASE_URL = 'http://cloud-lab1-alb-1447480302.eu-north-1.elb.amazonaws.com';
 
 export const options = {
   stages: [
