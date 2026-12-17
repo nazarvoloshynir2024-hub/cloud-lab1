@@ -41,14 +41,14 @@ python emulator.py --duration 300
 
 ## Що зроблено
 
-| № | Завдання | Підтвердження | Документ |
-|---|----------|---------------|----------|
-| 1 | Емулятор | ![](docs/images/01-emulator.png) | [emulator/README.md](emulator/README.md) |
-| 2 | Приймання в чергу | ![](docs/images/02-ingest.png) | [INGEST](docs/INGEST.md) |
-| 3 | Обробка функціями | ![](docs/images/03-processor-logs.png) | [PROCESSING](docs/PROCESSING.md) |
-| 4 | Історія з бази | ![](docs/images/04-history.png) | [DATA](docs/DATA.md) |
-| 5 | DLQ (бонус) | ![](docs/images/05-dlq.png) | [DLQ](docs/DLQ.md) |
-| 6 | DynamoDB (бонус) | ![](docs/images/06-dynamodb.png) | [NOSQL](docs/NOSQL.md) |
-| 7 | Знімки в S3 (бонус) | ![](docs/images/07-s3-image.png) | [BLOB](docs/BLOB.md) |
+| № | Завдання | Документ |
+|---|----------|----------|
+| 1 | Емулятор | [emulator/README.md](emulator/README.md) |
+| 2 | Приймання в чергу | [INGEST](docs/INGEST.md) |
+| 3 | Обробка функціями | [PROCESSING](docs/PROCESSING.md) |
+| 4 | Історія з бази | [DATA](docs/DATA.md) |
+| 5 | DLQ (бонус) | [DLQ](docs/DLQ.md) |
+| 6 | DynamoDB (бонус) | [NOSQL](docs/NOSQL.md) |
+| 7 | Знімки в S3 (бонус) | [BLOB](docs/BLOB.md) |
 
 Загальна схема і призначення компонентів: [ARCHITECTURE](docs/ARCHITECTURE.md).
