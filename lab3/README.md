@@ -17,7 +17,7 @@
 ## Публічна адреса приймача
 
 ```
-https://<API_ID>.execute-api.eu-north-1.amazonaws.com/measurements
+https://erxmp4zru2.execute-api.eu-north-1.amazonaws.com
 ```
 
 (діє, поки інфраструктура не видалена; актуальну адресу дає `terraform output ingest_url`).
