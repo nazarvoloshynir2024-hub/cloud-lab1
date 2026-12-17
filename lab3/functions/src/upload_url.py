@@ -14,10 +14,12 @@ IMAGE_BUCKET = os.environ["IMAGE_BUCKET"]
 UPLOAD_TTL_SECONDS = 300
 EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png"}
 
+region = os.environ.get("AWS_REGION", "eu-north-1")
 _s3 = boto3.client(
     "s3",
-    region_name=os.environ.get("AWS_REGION", "eu-north-1"),
-    config=Config(signature_version="s3v4"),
+    region_name=region,
+    endpoint_url=f"https://s3.{region}.amazonaws.com",
+    config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
 )
 
 
