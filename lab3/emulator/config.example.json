@@ -1,0 +1,34 @@
+{
+  "api_base_url": "http://localhost:8080",
+  "api_key": "change-me",
+  "duration_seconds": 0,
+  "log_interval_s": 5,
+  "sensors": [
+    {
+      "id": "temp-01",
+      "type": "temperature",
+      "unit": "C",
+      "interval_ms": 50,
+      "location": { "lat": 49.8397, "lon": 24.0297 }
+    },
+    {
+      "id": "hum-01",
+      "type": "humidity",
+      "interval_ms": 70,
+      "location": { "lat": 49.8421, "lon": 24.0315 }
+    },
+    {
+      "id": "lux-01",
+      "type": "illuminance",
+      "interval_ms": 100,
+      "location": { "lat": 49.8402, "lon": 24.0262 }
+    },
+    {
+      "id": "cam-01",
+      "type": "camera",
+      "interval_s": 15,
+      "enabled": true,
+      "location": { "lat": 49.8410, "lon": 24.0280 }
+    }
+  ]
+}
