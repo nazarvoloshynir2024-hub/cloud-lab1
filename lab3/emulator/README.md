@@ -19,6 +19,19 @@
 - `API_KEY` — значення заголовка `x-api-key`
 - `DURATION_SECONDS` — скільки працювати (0 — до Ctrl+C)
 
+## Формат повідомлення
+
+```json
+{
+  "sensor_id": "temp-01",
+  "sensor_type": "temperature",
+  "value": 22.314,
+  "unit": "C",
+  "location": {"lat": 49.8397, "lon": 24.0297},
+  "measured_at": "2026-12-17T20:15:03.123456Z"
+}
+```
+
 ## Запуск без хмари
 
 ```bash

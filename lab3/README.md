@@ -1,54 +1,75 @@
-# Лабораторна робота 3 — IoT-конвеєр на serverless (AWS)
+# Лабораторна 3: обробка даних IoT-сенсорів serverless-засобами (AWS)
 
-Емулятор датчиків шле вимірювання через REST у чергу SQS, Lambda-функції обробляють їх і зберігають у PostgreSQL та DynamoDB, а окремий запит повертає історію. Знімки камери йдуть напряму в S3.
+Емулятор датчиків надсилає вимірювання на публічний HTTP-приймач. Приймач кладе їх у чергу, функції з черги обробляють дані та записують у PostgreSQL і DynamoDB, а окрема функція віддає історію датчика. Знімки камери завантажуються напряму в S3.
 
-**Адреса приймача:** `https://<API_ID>.execute-api.eu-north-1.amazonaws.com` (після `terraform apply` береться з `terraform output api_base_url`)
+## Архітектура
 
-```mermaid
-flowchart LR
-    E[Емулятор] -->|POST /measurements| G[API Gateway]
-    G --> I[Lambda ingest] --> Q[[SQS]]
-    Q --> P[Lambda processor]
-    Q -.->|3 невдалі спроби| D[[DLQ]]
-    P --> PG[(PostgreSQL)]
-    P --> DDB[(DynamoDB)]
-    G -->|GET /sensors/id/history| H[Lambda history] --> PG
-    E -->|знімок за presigned URL| S3[(S3)]
+```
+Емулятор ──POST /measurements──> Lambda ingest ──> SQS (черга) ──> Lambda processor ──> PostgreSQL (RDS)
+                                                       │                    └──────────> DynamoDB
+                                                       └─ 3 невдалі спроби ─> DLQ
+          GET /sensors/{id}/history ──> Lambda history ──> PostgreSQL / DynamoDB
+          камера: POST /upload-url ──> Lambda upload-url ──> знімок PUT напряму в S3
 ```
 
-## Структура
+Схему й опис компонентів див. у [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-```text
-emulator/    емулятор датчиків (Python) + Dockerfile
-functions/   код Lambda-функцій
-terraform/   вся інфраструктура
-tests/       pytest
-docs/        документація по завданнях
+## Публічна адреса приймача
+
+```
+https://<API_ID>.execute-api.eu-north-1.amazonaws.com/measurements
 ```
 
-## Запуск
+(діє, поки інфраструктура не видалена; актуальну адресу дає `terraform output ingest_url`).
+Ключ доступу в заголовку `x-api-key` видає `terraform output -raw api_key`, у репозиторії його немає.
 
-```bash
-python functions/build.py                  # зібрати пакет Lambda
-cd terraform && terraform init && terraform apply
-cd ../emulator && pip install -r requirements.txt && cp config.example.json config.json
+## Структура проєкту
+
+```
+lab3/
+├── emulator/      емулятор датчиків (Python, Dockerfile, README із запуском)
+├── functions/     код Lambda-функцій: ingest, processor, history, upload_url,
+│                  rules.py (правила), db.py (PostgreSQL), build.py (збірка пакета)
+├── terraform/     уся інфраструктура: API, черга і DLQ, функції, RDS, DynamoDB, S3
+├── scripts/       check.py: швидка перевірка бази через API історії
+├── tests/         pytest
+└── docs/          ARCHITECTURE, INGEST, PROCESSING, DATA, DLQ, NOSQL, BLOB
+```
+
+## Як розгорнути
+
+```
+python functions/build.py
+cd terraform
+terraform init
+terraform apply
+```
+
+## Як запустити емулятор
+
+```
+cd emulator
+pip install -r requirements.txt
+cp config.example.json config.json
 export API_BASE_URL=$(cd ../terraform && terraform output -raw api_base_url)
 export API_KEY=$(cd ../terraform && terraform output -raw api_key)
 python emulator.py --duration 300
 ```
 
-Після захисту: `terraform destroy` (RDS коштує, навіть коли нічого не відбувається).
+Параметри (інтервали 20–100 мс, Docker) описано в [emulator/README.md](emulator/README.md).
 
-## Що зроблено
+## Перевірка історії
 
-| № | Завдання | Документ |
-|---|----------|----------|
-| 1 | Емулятор | [emulator/README.md](emulator/README.md) |
-| 2 | Приймання в чергу | [INGEST](docs/INGEST.md) |
-| 3 | Обробка функціями | [PROCESSING](docs/PROCESSING.md) |
-| 4 | Історія з бази | [DATA](docs/DATA.md) |
-| 5 | DLQ (бонус) | [DLQ](docs/DLQ.md) |
-| 6 | DynamoDB (бонус) | [NOSQL](docs/NOSQL.md) |
-| 7 | Знімки в S3 (бонус) | [BLOB](docs/BLOB.md) |
+```
+curl -H "x-api-key: $API_KEY" "$API_BASE_URL/sensors/temp-01/history?limit=5"
+curl -H "x-api-key: $API_KEY" "$API_BASE_URL/sensors/temp-01/history?limit=5&source=dynamodb"
+```
 
-Загальна схема і призначення компонентів: [ARCHITECTURE](docs/ARCHITECTURE.md).
+## Документація
+
+- [ARCHITECTURE](docs/ARCHITECTURE.md), [INGEST](docs/INGEST.md), [PROCESSING](docs/PROCESSING.md), [DATA](docs/DATA.md)
+- Бонуси: [DLQ](docs/DLQ.md), [NOSQL](docs/NOSQL.md), [BLOB](docs/BLOB.md)
+
+## Видалення ресурсів
+
+Після здачі обов'язково: `terraform destroy` у папці `terraform/` (RDS коштує, навіть коли нічого не відбувається).
