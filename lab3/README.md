@@ -70,6 +70,13 @@ curl -H "x-api-key: $API_KEY" "$API_BASE_URL/sensors/temp-01/history?limit=5&sou
 - [ARCHITECTURE](docs/ARCHITECTURE.md), [INGEST](docs/INGEST.md), [PROCESSING](docs/PROCESSING.md), [DATA](docs/DATA.md)
 - Бонуси: [DLQ](docs/DLQ.md), [NOSQL](docs/NOSQL.md), [BLOB](docs/BLOB.md)
 
+- <img width="1437" height="273" alt="Знімок екрана 2026-12-18 о 01 17 33" src="https://github.com/user-attachments/assets/dd96a379-c157-4599-9e28-c3e1e376afc2" />
+<img width="1280" height="171" alt="telegram-cloud-photo-size-2-5271911518364704551-y" src="https://github.com/user-attachments/assets/9ca64727-29e2-4f27-855a-3ccc1d373b2e" />
+<img width="1280" height="257" alt="telegram-cloud-photo-size-2-5271911518364704552-y" src="https://github.com/user-attachments/assets/090aa411-b1d6-4800-a13d-6c96976d245c" />
+
+
+
+
 ## Видалення ресурсів
 
 Після здачі обов'язково: `terraform destroy` у папці `terraform/` (RDS коштує, навіть коли нічого не відбувається).
