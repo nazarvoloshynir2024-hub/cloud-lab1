@@ -5,3 +5,7 @@ __pycache__/
 .terraform/
 *.tfstate
 *.tfstate.*
+# lab3
+lab3/functions/build/
+lab3/terraform/functions.zip
+lab3/emulator/config.json
